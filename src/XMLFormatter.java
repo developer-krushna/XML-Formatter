@@ -1,6 +1,6 @@
 /*
  * XMLFormatter - An Advanced xml reformatter with proper indentation feature
- * Copyright 2024, developer-krushna
+ * Copyright 2024-26, developer-krushna
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -27,13 +27,10 @@
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-
- *     Please contact Krushna by email mt.modder.hub@gmail.com if you need
- *     additional information or have any questions
+ *
+ * Please contact Krushna by email mt.modder.hub@gmail.com if you need
+ * additional information or have any questions
  */
-
- 
 
 import java.io.ByteArrayInputStream;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -42,404 +39,191 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
-/*
- Author @developer-krushna
+/**
+ * Author @developer-krushna
+ *  Special thanks to Stack Overflow users and ChatGPT(For code structuring)
+ * A decompiled code of ApkTool M with code enhancement 
+ * Added a special case Better handling the values like styles , color strings etc 
  */
-public class XMLFormatter {
-	private FormattingOption formattingOption = FormattingOption.DEFAULT;
-	private String indentationString = "    ";
-	private final StringBuilder formattedXmlBuilder = new StringBuilder().append("");
-	private boolean hasContent = false;
-	
-	public void setFormattingOption(int option) {
-		switch (option) {
-			case 1:
-			this.formattingOption = FormattingOption.OPTION_A;
-			return;
-			case 2:
-			this.formattingOption = FormattingOption.OPTION_B;
-			return;
-			case 3:
-			this.formattingOption = FormattingOption.OPTION_C;
-			return;
-			default:
-			this.formattingOption = FormattingOption.DEFAULT;
-			//use default formattingOption
-			return;
-		}
-	}
-	
-	public enum FormattingOption {
-		OPTION_A,
-		OPTION_B,
-		OPTION_C,
-		DEFAULT
-	}
+public class XMLReformatter {
+    private String indentationString = "    ";
+    private final StringBuilder formattedXmlBuilder = new StringBuilder();
 
-	/*
-	 Author @developer-krushna
-	 
-	 Special thanks to Stack Overflow users amd ChatGPT(For code enhancement)
-	 */
-	public void setIndentation(int level) {
-		this.indentationString = "";
-		for (int i = 0; i < level; i++) {
-			this.indentationString = new StringBuffer().append(this.indentationString).append(" ").toString();
-		}
-	}
-	
-	private void formatNode(Node node, String indentation) {
-    if (node.getNodeType() == Node.ELEMENT_NODE) {
-        String nodeName = node.getNodeName();
-        NamedNodeMap attributes = node.getAttributes();
+    /**
+     * Set the indentation size in spaces.
+     */
+    public void setIndentation(int level) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < level; i++) {
+            sb.append(" ");
+        }
+        this.indentationString = sb.toString();
+    }
+
+    /**
+     * Set a custom indentation string (e.g., "\t").
+     */
+    public void setIndentationString(String indentationString) {
+        this.indentationString = indentationString;
+    }
+
+    private boolean hasElementChild(Node node) {
         NodeList childNodes = node.getChildNodes();
-
-        if (childNodes.getLength() == 0) {
-            // If no child nodes, format as self-closing tag
-            this.formattedXmlBuilder.append("\n")
-                    .append(indentation)
-                    .append("<")
-                    .append(nodeName)
-                    .append(attributes == null ? "" : formatAttributes(attributes, indentation))
-                    .append("/>");
-        } else {
-            // Format as open-close tag
-            this.formattedXmlBuilder.append("\n")
-                    .append(indentation)
-                    .append("<")
-                    .append(nodeName)
-                    .append(attributes == null ? "" : formatAttributes(attributes, indentation))
-                    .append(">");
-
-            // Format child nodes
-            for (int i = 0; i < childNodes.getLength(); i++) {
-                formatNode(childNodes.item(i), indentation + this.indentationString);
-            }
-
-            // Close tag
-            this.formattedXmlBuilder.append("\n")
-                    .append(indentation)
-                    .append("</")
-                    .append(nodeName)
-                    .append(">");
-        }
-    } else if (node.getNodeType() == Node.COMMENT_NODE) {
-        // Format comment node
-        this.formattedXmlBuilder.append("\n")
-                .append(indentation)
-                .append("<!--")
-                .append(node.getTextContent())
-                .append("-->");
-    } else if (node.getNodeType() == Node.TEXT_NODE) {
-        // Format text node
-        String content = node.getTextContent().trim();
-        if (!content.isEmpty()) {
-            this.formattedXmlBuilder.append(content);
-        }
-    }
-}
-	
-	private String formatAttributes(NamedNodeMap namedNodeMap, String indentation) {
-		StringBuilder attributeStringBuilder = new StringBuilder().append("");
-		int length = namedNodeMap.getLength();
-		for (int i = 0; i < length; i++) {
-			attributeStringBuilder.append("\n").append(indentation).append(this.indentationString);
-			if (length == 1) {
-				attributeStringBuilder.append(" ");
-			}
-			Node attributeNode = namedNodeMap.item(i);
-			attributeStringBuilder.append(new StringBuffer().append(new StringBuffer().append(new StringBuffer().append(attributeNode.getNodeName()).append("=\"").toString()).append(attributeNode.getNodeValue()).toString()).append("\"").toString());
-		}
-		return attributeStringBuilder.toString();
-	}
-	
-	// format xml according to the node and indentation value
-	private void formatXml(Node node, String indentation) {
-    String nodeName = node.getNodeName();
-    NamedNodeMap attributes = node.getAttributes();
-    this.formattedXmlBuilder.append("\n")
-            .append(indentation)
-            .append("<")
-            .append(nodeName)
-            .append(attributes == null ? "" : formatAttributes(attributes, indentation));
-
-    NodeList childNodes = node.getChildNodes();
-    boolean hasElementChild = false;
-    for (int i = 0; i < childNodes.getLength(); i++) {
-        if (childNodes.item(i).getNodeType() == Node.ELEMENT_NODE) {
-            hasElementChild = true;
-            break;
-        }
-    }
-
-    if (hasElementChild) {
-        this.formattedXmlBuilder.append(">");
         for (int i = 0; i < childNodes.getLength(); i++) {
-            Node childNode = childNodes.item(i);
-            if (childNode.getNodeType() == Node.ELEMENT_NODE) {
-                formatXml(childNode, indentation + this.indentationString);
+            if (childNodes.item(i).getNodeType() == Node.ELEMENT_NODE) {
+                return true;
             }
         }
-        this.formattedXmlBuilder.append("\n")
-                .append(indentation)
-                .append("</")
-                .append(nodeName)
-                .append(">");
-    } else {
-        // If no child element nodes, use self-closing tag
-        this.formattedXmlBuilder.append("/>");
+        return false;
     }
-}
-	private String formatAttributesCompact(NamedNodeMap namedNodeMap, String indentation) {
-		StringBuilder attributeStringBuilder = new StringBuilder().append("");
-		int length = namedNodeMap.getLength();
-		if (length == 0) {
-			return "";
-		}
-		for (int i = 0; i < length; i++) {
-			attributeStringBuilder.append("\n").append(this.indentationString);
-			Node attributeNode = namedNodeMap.item(i);
-			attributeStringBuilder.append(new StringBuffer().append(new StringBuffer().append(new StringBuffer().append(attributeNode.getNodeName()).append("=\"").toString()).append(attributeNode.getNodeValue()).toString()).append("\"").toString());
-		}
-		return attributeStringBuilder.append("\n").toString();
-	}
-	
-	private void formatXmlCompact(Node node, String indentation) {
-		NodeList childNodes = node.getChildNodes();
-		if(node.getNodeType() == 1) {
-			String endTag = ">";
-			if (childNodes.getLength() <= 0) {
-				endTag = "/>";
-			}
-			String nodeName = node.getNodeName();
-			NamedNodeMap attributes = node.getAttributes();
-			this.formattedXmlBuilder.append("\n")
-			.append(indentation)
-			.append("<")
-			.append(nodeName)
-			.append(attributes == null ? "" : formatAttributesCompact(attributes, indentation))
-			.append(endTag);
-			NodeList childNodes2 = node.getChildNodes();
-			int length = childNodes2.getLength();
-			int i = 0;
-			while (i < length) {
-				formatXmlCompact(childNodes2.item(i), "");
-				i++;
-			}
-			if (i != 0) {
-				if (this.hasContent) {
-					this.formattedXmlBuilder.append(new StringBuffer().append(new StringBuffer().append("</").append(nodeName).toString()).append(">").toString());
-				} else {
-					this.formattedXmlBuilder.append(new StringBuffer().append(new StringBuffer().append(new StringBuffer().append("\n").append("</").toString()).append(nodeName).toString()).append(">").toString());
-				}
-			}
-			this.hasContent = false;
-		} else if (node.getNodeType() == 8) {
-			this.formattedXmlBuilder.append(new StringBuffer().append(new StringBuffer().append(new StringBuffer().append(new StringBuffer().append("\n").append(indentation).toString()).append("<!--").toString()).append(node.getTextContent()).toString()).append("-->").toString());
-		} else if (node.getNodeType() == 3) {
-			String content = node.getTextContent().trim();
-			if (!content.isEmpty()) {
-				if (this.formattedXmlBuilder.length() > 0) {
-					int length2 = this.formattedXmlBuilder.length() - 1;
-					if (this.formattedXmlBuilder.charAt(length2) == '\n') {
-						this.formattedXmlBuilder.deleteCharAt(length2);
-					}
-				}
-				this.formattedXmlBuilder.append(content);
-				this.hasContent = true;
-			}
-		}
-	}
-	
-	private String formatAttributesMinimized(NamedNodeMap namedNodeMap, String indentation) {
-		StringBuilder attributeStringBuilder = new StringBuilder().append("");
-		int length = namedNodeMap.getLength();
-		for (int i = 0; i < length; i++) {
-			Node attributeNode = namedNodeMap.item(i);
-			attributeStringBuilder.append(" ");
-			attributeStringBuilder.append(new StringBuffer().append(new StringBuffer().append(attributeNode.getNodeName()).append("=\"").toString()).append(attributeNode.getNodeValue()).toString());
-		}
-		return attributeStringBuilder.toString();
-	}
-	
-	private void formatXmlMinimized(Node node, String indentation) {
-		NodeList childNodes = node.getChildNodes();
-		if (node.getNodeType() == 1) {
-			String endTag = ">";
-			if (childNodes.getLength() <= 0) {
-				endTag = "/>";
-			}
-			String nodeName = node.getNodeName();
-			NamedNodeMap attributes = node.getAttributes();
-			this.formattedXmlBuilder.append("<")
-			.append(nodeName)
-			.append(attributes == null ? "" : formatAttributesMinimized(attributes, indentation))
-			.append(endTag);
-			NodeList childNodes2 = node.getChildNodes();
-			int length = childNodes2.getLength();
-			int i = 0;
-			while (i < length) {
-				formatXmlMinimized(childNodes2.item(i), "");
-				i++;
-			}
-		} else if (node.getNodeType() == 8) {
-			this.formattedXmlBuilder.append(new StringBuffer().append(new StringBuffer().append("<!--").toString()).append(node.getTextContent()).toString()).append("-->");
-		} else if (node.getNodeType() == 3) {
-			String content = node.getTextContent().trim();
-			if (!content.isEmpty()) {
-				this.formattedXmlBuilder.append(content);
-			}
-		}
-	}
-	
-	private String formatAttributesForcedNewLines(NamedNodeMap namedNodeMap, String indentation) {
-		StringBuilder attributeStringBuilder = new StringBuilder().append("");
-		int length = namedNodeMap.getLength();
-		for (int i = 0; i < length; i++) {
-			Node attributeNode = namedNodeMap.item(i);
-			attributeStringBuilder.append("\n").append(this.indentationString);
-			attributeStringBuilder.append(new StringBuffer().append(new StringBuffer().append(attributeNode.getNodeName()).append("=\"").toString()).append(attributeNode.getNodeValue()).toString());
-		}
-		return attributeStringBuilder.append("\n").toString();
-	}
-	
-	private void formatXmlForcedNewLines(Node node, String indentation) {
-		NodeList childNodes = node.getChildNodes();
-		if (node.getNodeType() == 1) {
-			String endTag = ">\n";
-			if (childNodes.getLength() <= 0) {
-				endTag = "/>\n";
-			}
-			String nodeName = node.getNodeName();
-			NamedNodeMap attributes = node.getAttributes();
-			this.formattedXmlBuilder.append("\n")
-			.append("<")
-			.append(nodeName)
-			.append(attributes == null ? "" : formatAttributesForcedNewLines(attributes, indentation))
-			.append(endTag);
-			NodeList childNodes2 = node.getChildNodes();
-			int length = childNodes2.getLength();
-			int i = 0;
-			while (i < length) {
-				formatXmlForcedNewLines(childNodes2.item(i), "");
-				i++;
-			}
-		} else if (node.getNodeType() == 8) {
-			this.formattedXmlBuilder.append(new StringBuffer().append(new StringBuffer().append("\n").append("<!--").toString()).append(node.getTextContent()).toString()).append("-->\n");
-		} else if (node.getNodeType() == 3) {
-			String content = node.getTextContent().trim();
-			if (!content.isEmpty()) {
-				this.formattedXmlBuilder.append(content);
-			}
-		}
-	}
-	
-	public String format(String xmlContent) {
-		NodeList childNodes;
-		int i = 0;
-		if (!isValidXml(xmlContent)) {
-			return null;
-		}
-		String formattedXml = null;
-		this.hasContent = false;
-		this.formattedXmlBuilder.replace(0, this.formattedXmlBuilder.length(), "");
-		try {
-			xmlContent.trim();
-			if (xmlContent.startsWith("<?")) {
-				int length = xmlContent.length();
-				for (int i2 = 0; i2 < length; i2++) {
-					char charAt = xmlContent.charAt(i2);
-					this.formattedXmlBuilder.append(charAt);
-					if (charAt == '>') {
-						break;
-					}
-				}
-			}
-			ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(xmlContent.getBytes());
-			Document parse = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(byteArrayInputStream);
-			if (parse == null) {
-				this.formattedXmlBuilder.replace(0, this.formattedXmlBuilder.length(), "");
-				return null;
-			}
-			try {
-				byteArrayInputStream.close();
-			} catch (Exception e2) {
-			}
-			parse.normalize();
-			FormattingOption selectedFormattingOption = this.formattingOption;
-			if (selectedFormattingOption == FormattingOption.OPTION_A) {
-				NodeList childNodes2 = parse.getChildNodes();
-				if (childNodes2 != null) {
-					int length2 = childNodes2.getLength();
-					while (i < length2) {
-						formatXmlForcedNewLines(childNodes2.item(i), "");
-						i++;
-					}
-				}
-			} else if (selectedFormattingOption == FormattingOption.OPTION_B) {
-				NodeList childNodes3 = parse.getChildNodes();
-				if (childNodes3 != null) {
-					int length3 = childNodes3.getLength();
-					while (i < length3) {
-						formatXmlCompact(childNodes3.item(i), "");
-						i++;
-					}
-				}
-			} else if (selectedFormattingOption == FormattingOption.OPTION_C) {
-				NodeList childNodes4 = parse.getChildNodes();
-				if (childNodes4 != null) {
-					int length4 = childNodes4.getLength();
-					while (i < length4) {
-						formatXmlMinimized(childNodes4.item(i), "");
-						i++;
-					}
-				}
-				//Recommended this only
-			} else if (selectedFormattingOption == FormattingOption.DEFAULT && (childNodes = parse.getChildNodes()) != null) {
-				int length5 = childNodes.getLength();
-				while (i < length5) {
-					formatNode(childNodes.item(i), "");
-					i++;
-				}
-			}
-			String trimmedFormattedXml = this.formattedXmlBuilder.toString().trim();
-			this.formattedXmlBuilder.replace(0, this.formattedXmlBuilder.length(), "");
-			return trimmedFormattedXml;
-		} catch (Exception e) {
-			try {
-				this.formattedXmlBuilder.replace(0, this.formattedXmlBuilder.length(), "");
-				return formattedXml;
-			} catch (Exception e4) {
-				return formattedXml;
-			}
-		}
-	}
-	// check the xml text is valid or not
-	public boolean isValidXml(String xmlContent) {
-		try {
-			ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(xmlContent.getBytes());
-			Document parse = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(byteArrayInputStream);
-			if (parse == null) {
-				return false;
-			}
-			try {
-				byteArrayInputStream.close();
-			} catch (Exception e2) {
-			}
-			parse.normalize();
-			return true;
-		} catch (Exception e3) {
-			return false;
-		}
-	}
-	
-	protected void finalize() throws Throwable {
-		try {
-			this.hasContent = false;
-			this.formattedXmlBuilder.replace(0, this.formattedXmlBuilder.length(), "");
-		} catch (Exception e) {
-			// no need
-		}
-		super.finalize();
-	}
+
+    private void formatNode(Node node, String indentation) {
+        if (node.getNodeType() == Node.ELEMENT_NODE) {
+            String nodeName = node.getNodeName();
+            NamedNodeMap attributes = node.getAttributes();
+            NodeList childNodes = node.getChildNodes();
+            
+            boolean hasChildren = hasElementChild(node);
+
+            if (childNodes.getLength() == 0) {
+                // If no child nodes, format as self-closing tag
+                this.formattedXmlBuilder.append("\n")
+                        .append(indentation)
+                        .append("<")
+                        .append(nodeName)
+                        .append(attributes == null ? "" : formatAttributes(attributes, indentation, false))
+                        .append(" />");
+            } else if (!hasChildren) {
+                // Simple tag with only text content (like <color> or <item>)
+                // For simple tags, we force attributes to stay on a single line
+                String textContent = node.getTextContent().trim();
+                this.formattedXmlBuilder.append("\n")
+                        .append(indentation)
+                        .append("<")
+                        .append(nodeName)
+                        .append(attributes == null ? "" : formatAttributes(attributes, indentation, true))
+                        .append(">")
+                        .append(textContent)
+                        .append("</")
+                        .append(nodeName)
+                        .append(">");
+            } else {
+                // Format as structured tag with child elements
+                // Special case: Keep <style> attributes on a single line for better readability in styles.xml
+                boolean forceSingleLineAttr = "style".equals(nodeName);
+                
+                this.formattedXmlBuilder.append("\n")
+                        .append(indentation)
+                        .append("<")
+                        .append(nodeName)
+                        .append(attributes == null ? "" : formatAttributes(attributes, indentation, forceSingleLineAttr))
+                        .append(">");
+
+                // Format child nodes
+                for (int i = 0; i < childNodes.getLength(); i++) {
+                    formatNode(childNodes.item(i), indentation + this.indentationString);
+                }
+
+                // Close tag
+                this.formattedXmlBuilder.append("\n")
+                        .append(indentation)
+                        .append("</")
+                        .append(nodeName)
+                        .append(">");
+            }
+        } else if (node.getNodeType() == Node.COMMENT_NODE) {
+            // Format comment node
+            this.formattedXmlBuilder.append("\n")
+                    .append(indentation)
+                    .append("<!--")
+                    .append(node.getTextContent())
+                    .append("-->");
+        } else if (node.getNodeType() == Node.TEXT_NODE) {
+            // Handle plain text nodes outside of simple element tags
+            String content = node.getTextContent().trim();
+            if (!content.isEmpty()) {
+                this.formattedXmlBuilder.append(content);
+            }
+        }
+    }
+
+    private String formatAttributes(NamedNodeMap namedNodeMap, String indentation, boolean forceSingleLine) {
+        StringBuilder attributeStringBuilder = new StringBuilder();
+        int length = namedNodeMap.getLength();
+        if (length == 0) return "";
+        
+        // Wrap if 2 or more attributes, unless forced single line (simple tags)
+        boolean useNewline = !forceSingleLine && length > 1;
+
+        for (int i = 0; i < length; i++) {
+            if (useNewline) {
+                attributeStringBuilder.append("\n").append(indentation).append(this.indentationString);
+            } else {
+                attributeStringBuilder.append(" ");
+            }
+            Node attributeNode = namedNodeMap.item(i);
+            attributeStringBuilder.append(attributeNode.getNodeName())
+                    .append("=\"")
+                    .append(attributeNode.getNodeValue())
+                    .append("\"");
+        }
+        return attributeStringBuilder.toString();
+    }
+
+    /**
+     * Format the given XML content using the default style.
+     */
+    public String format(String xmlContent) {
+        if (!isValidXml(xmlContent)) {
+            return null;
+        }
+        
+        this.formattedXmlBuilder.setLength(0);
+        try {
+            String trimmedXml = xmlContent.trim();
+            if (trimmedXml.startsWith("<?")) {
+                int endIdx = trimmedXml.indexOf("?>");
+                if (endIdx != -1) {
+                    this.formattedXmlBuilder.append(trimmedXml.substring(0, endIdx + 2));
+                }
+            }
+            
+            ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(xmlContent.getBytes());
+            Document parse = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(byteArrayInputStream);
+            if (parse == null) {
+                return null;
+            }
+            
+            parse.normalize();
+            NodeList childNodes = parse.getChildNodes();
+            if (childNodes != null) {
+                for (int i = 0; i < childNodes.getLength(); i++) {
+                    formatNode(childNodes.item(i), "");
+                }
+            }
+            
+            String result = this.formattedXmlBuilder.toString().trim();
+            this.formattedXmlBuilder.setLength(0);
+            return result;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Check if the XML text is valid.
+     */
+    public boolean isValidXml(String xmlContent) {
+        try {
+            ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(xmlContent.getBytes());
+            Document parse = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(byteArrayInputStream);
+            if (parse == null) {
+                return false;
+            }
+            parse.normalize();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
 }
