@@ -1,0 +1,9 @@
+<resources>
+
+    <style name="Theme.XmlFormatter" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#2196F3</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+
+</resources>
