@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">XML Formatter</string>
+    <string name="label_input">Input XML</string>
+    <string name="label_output">Formatted XML</string>
+    <string name="label_indent">Indent size:</string>
+    <string name="hint_input">Paste your XML here…</string>
+    <string name="action_format">Format</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_copy">Copy result</string>
+    <string name="status_success">Formatted successfully.</string>
+    <string name="status_invalid_xml">Invalid XML — please check the syntax.</string>
+    <string name="status_empty_input">Paste some XML first.</string>
+    <string name="status_error">Error: %1$s</string>
+    <string name="toast_copied">Copied to clipboard</string>
+    <string name="toast_nothing_to_copy">Nothing to copy yet</string>
+</resources>
